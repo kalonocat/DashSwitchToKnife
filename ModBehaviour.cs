@@ -23,6 +23,7 @@ namespace DashSwitchToKnife
         public RunningState state = RunningState.NOT_RUNNING;
         public string weaponToSwitch = "MeleeWeapon";
         public Item? savedItem;
+        public float cd;
 
         public void Awake()
         {
@@ -96,9 +97,9 @@ namespace DashSwitchToKnife
                         if (disableAttack)
                         {
                             CA_Attack action = player.attackAction;
-                            FieldInfo field = typeof(CA_Attack).GetField("lastAttackTime",
+                            FieldInfo field = typeof(CA_Attack).GetField("cd",
                                 BindingFlags.NonPublic | BindingFlags.Instance);
-                            field.SetValue(action, -999f);
+                            field.SetValue(action, cd);
                         }
 
                         player.ChangeHoldItem(savedItem);
@@ -123,6 +124,16 @@ namespace DashSwitchToKnife
                         savedItem = player.CurrentHoldItemAgent.Item;
                         player.ChangeHoldItem(weapon);
                     }
+
+                    if (disableAttack && savedItem != null && weapon != savedItem &&
+                        weapon == player.CurrentHoldItemAgent.Item)
+                    {
+                        CA_Attack action = player.attackAction;
+                        FieldInfo field = typeof(CA_Attack).GetField("cd",
+                            BindingFlags.NonPublic | BindingFlags.Instance);
+                        cd = (float)field.GetValue(action);
+                        field.SetValue(action, 10000000f);
+                    }
                 }
                 else if (state == RunningState.RUNNING || state == RunningState.BEGINNING)
                 {
@@ -139,15 +150,6 @@ namespace DashSwitchToKnife
                         }
                     }
 
-                }
-
-                if (disableAttack && savedItem != null && weapon != savedItem &&
-                    weapon == player.CurrentHoldItemAgent.Item)
-                {
-                    CA_Attack action = player.attackAction;
-                    FieldInfo field = typeof(CA_Attack).GetField("lastAttackTime",
-                        BindingFlags.NonPublic | BindingFlags.Instance);
-                    field.SetValue(action, Time.time);
                 }
             }
         }

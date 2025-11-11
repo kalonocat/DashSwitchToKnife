@@ -91,17 +91,19 @@ namespace DashSwitchToKnife
                     
                     state = RunningState.ENDING;
                     Debug.Log("# DashSwitchToKnife Stop Running");
+
+                    if (disableAttack)
+                    {
+                        CA_Attack action = player.attackAction;
+                        FieldInfo field = typeof(CA_Attack).GetField("cd",
+                            BindingFlags.NonPublic | BindingFlags.Instance);
+                        field.SetValue(action, cd);
+                        Debug.Log($"# DashSwitchToKnife attackAction:{action.GetHashCode()} set:{cd}");
+                    }
+
                     Debug.Log(savedItem);
                     if (savedItem != null)
                     {
-                        if (disableAttack)
-                        {
-                            CA_Attack action = player.attackAction;
-                            FieldInfo field = typeof(CA_Attack).GetField("cd",
-                                BindingFlags.NonPublic | BindingFlags.Instance);
-                            field.SetValue(action, cd);
-                        }
-
                         player.ChangeHoldItem(savedItem);
                     }
                 }
@@ -132,7 +134,9 @@ namespace DashSwitchToKnife
                         FieldInfo field = typeof(CA_Attack).GetField("cd",
                             BindingFlags.NonPublic | BindingFlags.Instance);
                         cd = (float)field.GetValue(action);
+                        Debug.Log($"# DashSwitchToKnife attackAction:{action.GetHashCode()} get:{cd}");
                         field.SetValue(action, 10000000f);
+                        Debug.Log($"# DashSwitchToKnife attackAction:{action.GetHashCode()} set:inf");
                     }
                 }
                 else if (state == RunningState.RUNNING || state == RunningState.BEGINNING)
